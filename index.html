@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lũy Thừa Số Nguyên - Toán 6</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 25%, #fecfef 75%, #fad0c4 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng nền vui nhộn */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border: 3px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .title {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            animation: rainbow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes rainbow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #555;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid #fdcb6e;
+        }
+
+        .score-display {
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+            color: #2d3436;
+            font-size: 1.1em;
+        }
+
+        .question-type-selector, .base-type-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-type-selector label, .base-type-selector label {
+            font-weight: bold;
+            color: #2d3436;
+            white-space: nowrap;
+            font-size: 1.1em;
+        }
+
+        .type-dropdown {
+            padding: 10px 15px;
+            border: 3px solid #fdcb6e;
+            border-radius: 15px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            min-width: 200px;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .type-dropdown:focus {
+            outline: none;
+            border-color: #e17055;
+            box-shadow: 0 0 0 3px rgba(225, 112, 85, 0.2);
+        }
+
+        .quiz-container {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-section {
+            margin-bottom: 25px;
+        }
+
+        .question-display {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.4em;
+            text-align: center;
+            border: 3px solid #0984e3;
+            margin: 15px 0;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .answers-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .answer-option {
+            background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+            border: 3px solid #fdcb6e;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-height: 70px;
+            font-weight: bold;
+        }
+
+        .answer-option:hover {
+            border-color: #e17055;
+            background: linear-gradient(45deg, #fab1a0, #e17055);
+            color: white;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .answer-option.selected {
+            border-color: #0984e3;
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+        }
+
+        .answer-option.correct {
+            border-color: #00b894;
+            background: linear-gradient(45deg, #55efc4, #00b894);
+            color: white;
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        .answer-option.incorrect {
+            border-color: #e17055;
+            background: linear-gradient(45deg, #fd79a8, #e84393);
+            color: white;
+            animation: shake 0.6s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            80% { transform: translateY(-5px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .option-label {
+            font-weight: bold;
+            font-size: 1.4em;
+            color: #2d3436;
+            min-width: 30px;
+            background: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fdcb6e;
+        }
+
+        .option-content {
+            font-size: 1.2em;
+            color: #2d3436;
+        }
+
+        .result {
+            background: linear-gradient(45deg, #fd79a8, #fdcb6e);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin: 20px 0;
+            font-size: 1.3em;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .explanation {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            border-left: 6px solid #00b894;
+            padding: 20px;
+            border-radius: 0 15px 15px 0;
+            margin-top: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .explanation h4 {
+            color: #00b894;
+            margin-top: 0;
+            font-size: 1.3em;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 3px solid #fdcb6e;
+            color: #636e72;
+            font-style: italic;
+            font-weight: bold;
+        }
+
+        /* Hiệu ứng số mũ */
+        sup {
+            font-size: 0.8em;
+            color: #e17055;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.2rem;
+            }
+            
+            .quiz-controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .question-type-selector, .base-type-selector {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .type-dropdown {
+                min-width: 250px;
+            }
+            
+            .answers-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-display {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+
+        /* Hiệu ứng loading vui nhộn */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #fdcb6e;
+            border-radius: 50%;
+            border-top-color: #e17055;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🌟 Lũy Thừa Số Nguyên 🌟</h1>
+            <p class="subtitle">Toán lớp 6 - Học vui, chơi hay! 🎮🎯</p>
+        </div>
+
+        <div class="quiz-controls">
+            <div class="question-type-selector">
+                <label for="question-type">🎯 Chọn dạng toán:</label>
+                <select id="question-type" class="type-dropdown" onchange="generateQuestionByType()">
+                    <option value="random">🎲 Ngẫu nhiên</option>
+                    <option value="calculate">📊 Tính giá trị lũy thừa</option>
+                    <option value="write-compact">✏️ Viết gọn thành lũy thừa</option>
+                    <option value="multiply">✖️ Nhân hai lũy thừa cùng cơ số</option>
+                    <option value="divide">➗ Chia hai lũy thừa cùng cơ số</option>
+                    <option value="power-of-product">🔢 Lũy thừa của một tích</option>
+                    <option value="power-of-quotient">📐 Lũy thừa của một thương</option>
+                    <option value="simplify">🎯 Lũy thừa của lũy thừa</option>
+                    <option value="compare">⚖️ So sánh hai lũy thừa</option>
+                    <option value="simplify-expression">🧮 Thu gọn lũy thừa</option>
+                </select>
+            </div>
+            <div class="base-type-selector">
+                <label for="base-type">🔢 Chọn loại cơ số:</label>
+                <select id="base-type" class="type-dropdown" onchange="generateQuestionByType()">
+                    <option value="mixed">🎲 Cả hai loại</option>
+                    <option value="positive">➕ Số nguyên dương</option>
+                    <option value="negative">➖ Số nguyên âm</option>
+                </select>
+            </div>
+            <div class="score-display">
+                <span>🏆 Điểm: <span id="score">0</span></span>
+                <span>📝 Câu: <span id="question-count">1</span>/10</span>
+                <span>✅ Đúng: <span id="correct-count">0</span>/<span id="total-answered">0</span></span>
+                <span>📊 Tỷ lệ: <span id="accuracy-rate">0%</span></span>
+            </div>
+        </div>
+
+        <div class="quiz-container">
+            <div class="question-section">
+                <h3 id="question-title">🧮 Câu hỏi 1: Tính giá trị lũy thừa</h3>
+                <div class="question-display" id="question-display">
+                    Tính giá trị của 2<sup>3</sup>
+                </div>
+            </div>
+
+            <div class="answers-section">
+                <div class="answer-option" onclick="selectAnswer(0)">
+                    <span class="option-label">A</span>
+                    <span class="option-content" id="option-0">8</span>
+                </div>
+                <div class="answer-option" onclick="selectAnswer(1)">
+                    <span class="option-label">B</span>
+                    <span class="option-content" id="option-1">6</span>
+                </div>
+                <div class="answer-option" onclick="selectAnswer(2)">
+                    <span class="option-label">C</span>
+                    <span class="option-content" id="option-2">9</span>
+                </div>
+                <div class="answer-option" onclick="selectAnswer(3)">
+                    <span class="option-label">D</span>
+                    <span class="option-content" id="option-3">12</span>
+                </div>
+            </div>
+
+            <div class="result" id="quiz-result">Chọn đáp án để kiểm tra! 🎯</div>
+            
+            <div class="explanation" id="explanation" style="display: none;">
+                <h4>💡 Giải thích:</h4>
+                <p id="explanation-text"></p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🎨 Thiết kế: Thiệp-Hạnh 2025 ✨ Dành riêng cho học sinh lớp 6! 🌈</p>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = {};
+        let score = 0;
+        let questionCount = 1;
+        let selectedAnswer = -1;
+        let answered = false;
+        let correctCount = 0;
+        let totalAnswered = 0;
+
+        function generateRandomInteger() {
+            const baseType = document.getElementById('base-type').value;
+            
+            if (baseType === 'positive') {
+                return generatePositiveInteger();
+            } else if (baseType === 'negative') {
+                return generateNegativeInteger();
+            } else {
+                // Mixed: cả hai loại
+                const isPositive = Math.random() < 0.5;
+                return isPositive ? generatePositiveInteger() : generateNegativeInteger();
+            }
+        }
+
+        function generatePositiveInteger() {
+            // Tạo số nguyên dương từ 2 đến 7
+            return Math.floor(Math.random() * 6) + 2;
+        }
+
+        function generateNegativeInteger() {
+            // Tạo số nguyên âm từ -7 đến -2
+            return -(Math.floor(Math.random() * 6) + 2);
+        }
+
+        function formatBase(base) {
+            // Nếu là số âm, đặt trong ngoặc
+            return base < 0 ? `(${base})` : base.toString();
+        }
+
+        function generateCalculateQuestion() {
+            const base = generateRandomInteger();
+            const exp = Math.floor(Math.random() * 4) + 2; // 2-5
+            
+            const correctValue = Math.pow(base, exp);
+            
+            const question = `Tính giá trị của ${formatBase(base)}<sup>${exp}</sup>`;
+            const correctAnswer = correctValue.toString();
+            
+            // Tạo đáp án sai
+            const wrongAnswers = [
+                (base * exp).toString(),
+                (correctValue + Math.floor(Math.random() * 10) + 1).toString(),
+                (correctValue - Math.floor(Math.random() * 10) - 1).toString()
+            ];
+            
+            const explanation = `${formatBase(base)}<sup>${exp}</sup> = ${base < 0 ? `(${base})` : base} × `.repeat(exp - 1) + `${base < 0 ? `(${base})` : base} = ${correctValue}`;
+            
+            return {
+                type: 'calculate',
+                title: 'Tính giá trị lũy thừa',
+                question,
+                correctAnswer,
+                wrongAnswers,
+                explanation
+            };
+        }
+
+        function generateWriteCompactQuestion() {
+            const base = generateRandomInteger();
+            const exp = Math.floor(Math.random() * 3) + 2; // 2-4
+            
+            // Tạo biểu thức dạng a × a × ... × a (exp lần)
+            let expression = '';
+            for (let i = 0; i < exp; i++) {
+                if (i > 0) expression += ' × ';
+                expression += formatBase(base);
+            }
+            
+            const question = `Viết gọn biểu thức sau thành lũy thừa: ${expression}`;
+            const correctAnswer = `${formatBase(base)}<sup>${exp}</sup>`;
+            
+            const wrongAnswers = [
+                `${base}<sup>${exp}</sup>`, // Không có ngoặc khi cần
+                `${base * exp}`,
+                `${formatBase(base)}<sup>${exp + 1}</sup>`
+            ];
+            
+            const explanation = `Khi nhân ${exp} thừa số ${formatBase(base)} giống nhau, ta viết thành lũy thừa bậc ${exp}`;
+            
+            return {
+                type: 'write-compact',
+                title: 'Viết gọn thành lũy thừa',
+                question,
+                correctAnswer,
+                wrongAnswers,
+                explanation
+            };
+        }
+
+        function generateMultiplyQuestion() {
+            const base = generateRandomInteger();
+            const exp1 = Math.floor(Math.random() * 3) + 1; // 1-3
+            const exp2 = Math.floor(Math.random() * 3) + 1; // 1-3
+            
+            const question = `${formatBase(base)}<sup>${exp1}</sup> × ${formatBase(base)}<sup>${exp2}</sup> bằng:`;
+            
+            const correctExp = exp1 + exp2;
+            const correctAnswer = `${formatBase(base)}<sup>${correctExp}</sup>`;
+            
+            const wrongAnswers = [
+                `${formatBase(base)}<sup>${exp1 * exp2}</sup>`,
+                `${formatBase(base)}<sup>${Math.abs(exp1 - exp2)}</sup>`,
+                `${formatBase(base * 2)}<sup>${exp1}</sup>`
+            ];
+            
+            const explanation = `Khi nhân hai lũy thừa cùng cơ số, ta cộng các số mũ: ${exp1} + ${exp2} = ${correctExp}`;
+            
+            return {
+                type: 'multiply',
+                title: 'Nhân hai lũy thừa cùng cơ số',
+                question,
+                correctAnswer,
+                wrongAnswers,
+                explanation
+            };
+        }
+
+        function generateDivideQuestion() {
+            const base = generateRandomInteger();
+            const exp2 = Math.floor(Math.random() * 2) + 1; // 1-2
+            const exp1 = exp2 + Math.floor(Math.random() * 3) + 1; // exp2 + 1 đến exp2 + 3
+            
+            const question = `${formatBase(base)}<sup>${exp1}</sup> ÷ ${formatBase(base)}<sup>${exp2}</sup> bằng:`;
+            
+            const correctExp = exp1 - exp2;
+            const correctAnswer = correctExp === 1 ? 
+                formatBase(base) :
+                `${formatBase(base)}<sup>${correctExp}</sup>`;
+            
+            const wrongAnswers = [
+                `${formatBase(base)}<sup>${exp1 + exp2}</sup>`,
+                `${formatBase(base)}<sup>${exp1 * exp2}</sup>`,
+                '1'
+            ];
+            
+            const explanation = `Khi chia hai lũy thừa cùng cơ số, ta trừ các số mũ: ${exp1} - ${exp2} = ${correctExp}`;
+            
+            return {
+                type: 'divide',
+                title: 'Chia hai lũy thừa cùng cơ số',
+                question,
+                correctAnswer,
+                wrongAnswers,
+                explanation
+            };
+        }
+
+        function generateSimplifyQuestion() {
+            const base = generateRandomInteger();
+            const inner = Math.floor(Math.random() * 3) + 2; // 2-4
+            const outer = Math.floor(Math.random() * 3) + 2; // 2-4
+            
+            const question = `[${formatBase(base)}<sup>${inner}</sup>]<sup>${outer}</sup> bằng:`;
+            
+            const correctExp = inner * outer;
+            const correctAnswer = `${formatBase(base)}<sup>${correctExp}</sup>`;
+            
+            const wrongAnswers = [
+                `${formatBase(base)}<sup>${inner + outer}</sup>`,
+                `${formatBase(base)}<sup>${inner}<sup>${outer}</sup></sup>`,
+                `${base}<sup>${correctExp}</sup>`
+            ];
+            
+            const explanation = `Khi có lũy thừa của lũy thừa, ta nhân các số mũ: ${inner} × ${outer} = ${correctExp}`;
+            
+            return {
+                type: 'simplify',
+                title: 'Lũy thừa của lũy thừa',
+                question,
+                correctAnswer,
+                wrongAnswers,
+                explanation
+            };
+        }
+
+        function generateCompareQuestion() {
+            const base1 = generateRandomInteger();
+            const base2 = generateRandomInteger();
+            const exp1 = Math.floor(Math.random() * 3) + 2;
+            const exp2 = Math.floor(Math.random() * 3) + 2;
+            
+            const value1 = Math.pow(base1, exp1);
+            const value2 = Math.pow(base2, exp2);
+            
+            const question = `So sánh ${formatBase(base1)}<sup>${exp1}</sup> và ${formatBase(base2)}<sup>${exp2}</sup>`;
+            
+            let correctAnswer, symbol;
+            if (value1 > value2) {
+                symbol = '>';
+                correctAnswer = `${formatBase(base1)}<sup>${exp1}</sup> > ${formatBase(base2)}<sup>${exp2}</sup>`;
+            } else if (value1 < value2) {
+                symbol = '<';
+                correctAnswer = `${formatBase(base1)}<sup>${exp1}</sup> < ${formatBase(base2)}<sup>${exp2}</sup>`;
+            } else {
+                symbol = '=';
+                correctAnswer = `${formatBase(base1)}<sup>${exp1}</sup> = ${formatBase(base2)}<sup>${exp2}</sup>`;
+            }
+            
+            const wrongAnswers = [
+                symbol !== '>' ? `${formatBase(base1)}<sup>${exp1}</sup> > ${formatBase(base2)}<sup>${exp2}</sup>` : `${formatBase(base1)}<sup>${exp1}</sup> < ${formatBase(base2)}<sup>${exp2}</sup>`,
+                symbol !== '<' ? `${formatBase(base1)}<sup>${exp1}</sup> < ${formatBase(base2)}<sup>${exp2}</sup>` : `${formatBase(base1)}<sup>${exp1}</sup> > ${formatBase(base2)}<sup>${exp2}</sup>`,
+                symbol !== '=' ? `${formatBase(base1)}<sup>${exp1}</sup> = ${formatBase(base2)}<sup>${exp2}</sup>` : `${formatBase(base1)}<sup>${exp1}</sup> > ${formatBase(base2)}<sup>${exp2}</sup>`
+            ];
+            
+            const explanation = `Tính giá trị: ${value1} ${symbol} ${value2}`;
+            
+            return {
+                type: 'compare',
+                title: 'So sánh hai lũy thừa',
+                question,
+                correctAnswer,
+                wrongAnswers,
+                explanation
+            };
+        }
+
+        function generatePowerOfProductQuestion() {
+            const baseType = document.getElementById('base-type').value;
+            let base1, base2;
+            
+            if (baseType === 'negative') {
+                base1 = generateNegativeInteger();
+                base2 = generateNegativeInteger();
+            } else if (baseType === 'positive') {
+                base1 = generatePositiveInteger();
+                base2 = generatePositiveInteger();
+            } else {
+                // Mixed
+                base1 = Math.random() < 0.5 ? generatePositiveInteger() : generateNegativeInteger();
+                base2 = Math.random() < 0.5 ? generatePositiveInteger() : generateNegativeInteger();
+            }
+            
+            const exp = Math.floor(Math.random() * 3) + 2; // 2-4
+            
+            const question = `(${formatBase(base1)} × ${formatBase(base2)})<sup>${exp}</sup> bằng:`;
+            
+            const correctAnswer = `${formatBase(base1)}<sup>${exp}</sup> × ${formatBase(base2)}<sup>${exp}</sup>`;
+            
+            const wrongAnswers = [
+                `${formatBase(base1)} × ${formatBase(base2)}<sup>${exp}</sup>`,
+                `${formatBase(base1 * base2)}<sup>${exp}</sup>`,
+                `${formatBase(base1)}<sup>${exp}</sup> + ${formatBase(base2)}<sup>${exp}</sup>`
+            ];
+            
+            const explanation = `Lũy thừa của một tích: (a × b)<sup>n</sup> = a<sup>n</sup> × b<sup>n</sup>`;
+            
+            return {
+                type: 'power-of-product',
+                title: 'Lũy thừa của một tích',
+                question,
+                correctAnswer,
+                wrongAnswers,
+                explanation
+            };
+        }
+
+        function generatePowerOfQuotientQuestion() {
+            const baseType = document.getElementById('base-type').value;
+            let base1, base2;
+            
+            if (baseType === 'negative') {
+                base1 = generateNegativeInteger() - 3; // Số âm lớn hơn
+                base2 = generateNegativeInteger();
+            } else if (baseType === 'positive') {
+                base1 = generatePositiveInteger() + 5; // 7-12
+                base2 = generatePositiveInteger(); // 2-7
+            } else {
+                // Mixed
+                if (Math.random() < 0.5) {
+                    base1 = generatePositiveInteger() + 5;
+                    base2 = generatePositiveInteger();
+                } else {
+                    base1 = generateNegativeInteger() - 3;
+                    base2 = generateNegativeInteger();
+                }
+            }
+            
+            const exp = Math.floor(Math.random() * 3) + 2; // 2-4
+            
+            const question = `(${formatBase(base1)} ÷ ${formatBase(base2)})<sup>${exp}</sup> bằng:`;
+            
+            const correctAnswer = `${formatBase(base1)}<sup>${exp}</sup> ÷ ${formatBase(base2)}<sup>${exp}</sup>`;
+            
+            const wrongAnswers = [
+                `${formatBase(base1)} ÷ ${formatBase(base2)}<sup>${exp}</sup>`,
+                `${formatBase(Math.floor(base1/base2))}<sup>${exp}</sup>`,
+                `${formatBase(base1)}<sup>${exp}</sup> - ${formatBase(base2)}<sup>${exp}</sup>`
+            ];
+            
+            const explanation = `Lũy thừa của một thương: (a ÷ b)<sup>n</sup> = a<sup>n</sup> ÷ b<sup>n</sup>`;
+            
+            return {
+                type: 'power-of-quotient',
+                title: 'Lũy thừa của một thương',
+                question,
+                correctAnswer,
+                wrongAnswers,
+                explanation
+            };
+        }
+
+        function generateSimplifyExpressionQuestion() {
+            const base = generateRandomInteger();
+            const exp1 = Math.floor(Math.random() * 3) + 2; // 2-4
+            const exp2 = Math.floor(Math.random() * 3) + 2; // 2-4
+            const exp3 = Math.floor(Math.random() * 2) + 1; // 1-2
+            
+            const question = `Thu gọn biểu thức: ${formatBase(base)}<sup>${exp1}</sup> × ${formatBase(base)}<sup>${exp2}</sup> ÷ ${formatBase(base)}<sup>${exp3}</sup>`;
+            
+            const resultExp = exp1 + exp2 - exp3;
+            const correctAnswer = resultExp === 1 ? 
+                formatBase(base) :
+                `${formatBase(base)}<sup>${resultExp}</sup>`;
+            
+            const wrongAnswers = [
+                `${formatBase(base)}<sup>${exp1 * exp2 - exp3}</sup>`,
+                `${formatBase(base)}<sup>${exp1 + exp2 + exp3}</sup>`,
+                `${formatBase(base)}<sup>${exp1 - exp2 + exp3}</sup>`
+            ];
+            
+            const explanation = `Nhân lũy thừa cùng cơ số: cộng số mũ. Chia lũy thừa cùng cơ số: trừ số mũ. ${exp1} + ${exp2} - ${exp3} = ${resultExp}`;
+            
+            return {
+                type: 'simplify-expression',
+                title: 'Thu gọn lũy thừa',
+                question,
+                correctAnswer,
+                wrongAnswers,
+                explanation
+            };
+        }
+
+        function generateQuestionByType() {
+            const selectedType = document.getElementById('question-type').value;
+            
+            if (questionCount > 10) {
+                showFinalResult();
+                return;
+            }
+            
+            // Reset trạng thái
+            selectedAnswer = -1;
+            answered = false;
+            document.getElementById('explanation').style.display = 'none';
+            document.getElementById('quiz-result').innerHTML = 'Chọn đáp án để kiểm tra! 🎯';
+            
+            // Xóa class từ các đáp án
+            document.querySelectorAll('.answer-option').forEach(option => {
+                option.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            // Tạo câu hỏi theo loại được chọn
+            let questionType;
+            if (selectedType === 'random') {
+                const questionTypes = [
+                    'calculate', 'multiply', 'divide', 'simplify', 'compare', 
+                    'power-of-product', 'power-of-quotient', 'write-compact', 'simplify-expression'
+                ];
+                questionType = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+            } else {
+                questionType = selectedType;
+            }
+            
+            switch(questionType) {
+                case 'calculate':
+                    currentQuestion = generateCalculateQuestion();
+                    break;
+                case 'write-compact':
+                    currentQuestion = generateWriteCompactQuestion();
+                    break;
+                case 'multiply':
+                    currentQuestion = generateMultiplyQuestion();
+                    break;
+                case 'divide':
+                    currentQuestion = generateDivideQuestion();
+                    break;
+                case 'power-of-product':
+                    currentQuestion = generatePowerOfProductQuestion();
+                    break;
+                case 'power-of-quotient':
+                    currentQuestion = generatePowerOfQuotientQuestion();
+                    break;
+                case 'simplify':
+                    currentQuestion = generateSimplifyQuestion();
+                    break;
+                case 'compare':
+                    currentQuestion = generateCompareQuestion();
+                    break;
+                case 'simplify-expression':
+                    currentQuestion = generateSimplifyExpressionQuestion();
+                    break;
+            }
+            
+            // Hiển thị câu hỏi
+            document.getElementById('question-title').innerHTML = `🧮 Câu hỏi ${questionCount}: ${currentQuestion.title}`;
+            document.getElementById('question-display').innerHTML = currentQuestion.question;
+            
+            // Trộn đáp án
+            const allAnswers = [currentQuestion.correctAnswer, ...currentQuestion.wrongAnswers];
+            const shuffledAnswers = shuffleArray(allAnswers);
+            currentQuestion.correctIndex = shuffledAnswers.indexOf(currentQuestion.correctAnswer);
+            
+            // Hiển thị đáp án
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`option-${i}`).innerHTML = shuffledAnswers[i];
+            }
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function selectAnswer(index) {
+            if (answered) return;
+            
+            selectedAnswer = index;
+            answered = true;
+            totalAnswered++;
+            
+            // Hiển thị kết quả
+            const options = document.querySelectorAll('.answer-option');
+            options[currentQuestion.correctIndex].classList.add('correct');
+            
+            if (index === currentQuestion.correctIndex) {
+                score++;
+                correctCount++;
+                document.getElementById('quiz-result').innerHTML = '🎉 Chính xác! Tuyệt vời! 🌟';
+            } else {
+                options[index].classList.add('incorrect');
+                document.getElementById('quiz-result').innerHTML = '❌ Sai rồi! Đáp án đúng được tô màu xanh. 💪';
+            }
+            
+            // Cập nhật thống kê
+            updateStatistics();
+            
+            // Hiển thị giải thích
+            document.getElementById('explanation-text').innerHTML = currentQuestion.explanation;
+            document.getElementById('explanation').style.display = 'block';
+            
+            // Tự động chuyển câu tiếp theo sau 3 giây
+            setTimeout(() => {
+                questionCount++;
+                document.getElementById('question-count').textContent = questionCount;
+                generateQuestionByType();
+            }, 3000);
+        }
+
+        function updateStatistics() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('total-answered').textContent = totalAnswered;
+            
+            const accuracyRate = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+            document.getElementById('accuracy-rate').textContent = accuracyRate + '%';
+        }
+
+        function showFinalResult() {
+            const percentage = (score / 10) * 100;
+            let message = '';
+            let emoji = '';
+            
+            if (percentage >= 90) {
+                message = 'Xuất sắc! Bạn đã thành thạo lũy thừa số nguyên!';
+                emoji = '🏆🌟';
+            } else if (percentage >= 70) {
+                message = 'Tốt lắm! Bạn đã hiểu khá tốt về lũy thừa!';
+                emoji = '👏🎯';
+            } else if (percentage >= 50) {
+                message = 'Khá ổn! Hãy ôn tập thêm để cải thiện!';
+                emoji = '📚💪';
+            } else {
+                message = 'Cần cố gắng thêm! Hãy học lại lý thuyết nhé!';
+                emoji = '💪🌈';
+            }
+            
+            document.querySelector('.quiz-container').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <h2>🎯 Kết Quả Cuối Cùng ${emoji}</h2>
+                    <div style="font-size: 2.5em; margin: 20px 0; background: linear-gradient(45deg, #ff6b6b, #4ecdc4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                        ${score}/10 điểm (${percentage}%)
+                    </div>
+                    <p style="font-size: 1.3em; margin: 20px 0; font-weight: bold; color: #2d3436;">${message}</p>
+                    <button class="btn" onclick="restartQuiz()" style="background: linear-gradient(45deg, #fd79a8, #fdcb6e); border: none; padding: 15px 30px; border-radius: 25px; font-size: 1.2em; font-weight: bold; color: white; cursor: pointer; margin-top: 20px;">🔄 Làm Lại</button>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            score = 0;
+            questionCount = 1;
+            correctCount = 0;
+            totalAnswered = 0;
+            
+            // Cập nhật hiển thị
+            updateStatistics();
+            document.getElementById('question-count').textContent = '1';
+            
+            // Khôi phục giao diện quiz
+            document.querySelector('.quiz-container').innerHTML = `
+                <div class="question-section">
+                    <h3 id="question-title">🧮 Câu hỏi 1: Tính giá trị lũy thừa</h3>
+                    <div class="question-display" id="question-display"></div>
+                </div>
+                <div class="answers-section">
+                    <div class="answer-option" onclick="selectAnswer(0)">
+                        <span class="option-label">A</span>
+                        <span class="option-content" id="option-0"></span>
+                    </div>
+                    <div class="answer-option" onclick="selectAnswer(1)">
+                        <span class="option-label">B</span>
+                        <span class="option-content" id="option-1"></span>
+                    </div>
+                    <div class="answer-option" onclick="selectAnswer(2)">
+                        <span class="option-label">C</span>
+                        <span class="option-content" id="option-2"></span>
+                    </div>
+                    <div class="answer-option" onclick="selectAnswer(3)">
+                        <span class="option-label">D</span>
+                        <span class="option-content" id="option-3"></span>
+                    </div>
+                </div>
+                <div class="result" id="quiz-result">Chọn đáp án để kiểm tra! 🎯</div>
+                <div class="explanation" id="explanation" style="display: none;">
+                    <h4>💡 Giải thích:</h4>
+                    <p id="explanation-text"></p>
+                </div>
+            `;
+            
+            generateQuestionByType();
+        }
+
+        // Khởi tạo câu hỏi đầu tiên
+        generateQuestionByType();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'986f31d881267ae1',t:'MTc1OTE4Nzg1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
